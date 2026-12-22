@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>阿龜空戰隊</title>
-<meta name="claude:search" content="原創的直向捲軸彈幕射擊手機遊戲。操控烏龜造型的橘色戰機,用虛擬搖桿或手指拖曳閃避,自動開火,搭配嘴砲波、衝刺、狂暴三顆按鈕。共五關、五個多階段大魔王、四種難度,從稻田、城市、東海岸、夜市打到火山要塞。復古街機風格。">
+<meta name="claude:search" content="原創的直向捲軸彈幕射擊手機遊戲。操控烏龜造型的橘色戰機,用虛擬搖桿或手指拖曳閃避,自動開火,按住縮殼吸收子彈再反彈,搭配嘴砲波與狂暴。共五關、五個多階段大魔王、四種難度,從稻田、城市、東海岸、夜市打到火山要塞。復古街機風格。">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0e0822">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
@@ -33,12 +33,13 @@ button:focus-visible{outline:3px solid #7fe9ff;outline-offset:3px}
 .act::after{content:"";position:absolute;inset:-14px;border-radius:50%}
 #bBomb{right:12px;bottom:var(--b);width:88px;height:88px;font-size:19px;background:radial-gradient(circle at 38% 28%,#ff9d57,var(--o) 55%,#a83800)}
 #bBomb small{font-size:16px;color:#fff3c4}
-#bDash,#bRage{width:66px;height:66px;border:0;background:conic-gradient(var(--c) var(--p,360deg),rgba(255,255,255,.22) 0)}
-#bDash>span,#bRage>span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--k)}
-#bDash{--c:#7fe9ff;--k:radial-gradient(circle at 38% 28%,#2f8de0,#0b3f8c);right:112px;bottom:calc(var(--b) + 2px)}
-#bRage{--c:#ff7be5;--k:radial-gradient(circle at 38% 28%,#a640e0,#4a0f86);right:76px;bottom:calc(var(--b) + 88px)}
+#bShell,#bRage{width:66px;height:66px;border:0;background:conic-gradient(var(--c) var(--p,360deg),rgba(255,255,255,.22) 0)}
+#bShell>span,#bRage>span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--k)}
+#bShell{--c:#7fe9ff;--k:radial-gradient(circle at 38% 28%,#2f8de0,#0b3f8c);right:112px;bottom:calc(var(--b) + 2px)}
+#bRage{--c:#ff7be5;--k:radial-gradient(circle at 38% 28%,#a640e0,#4a0f86);right:64px;bottom:calc(var(--b) + 96px)}
 #bRage.ready{animation:rd .5s infinite alternate}@keyframes rd{to{box-shadow:0 0 0 5px #ff7be588,0 0 26px #ff5fe0;transform:scale(1.08)}}
-.left #stick{left:auto;right:10px}.left #bBomb{right:auto;left:12px}.left #bDash{right:auto;left:112px}.left #bRage{right:auto;left:76px}
+#bShell{width:78px;height:78px;right:108px}#bShell>span{width:66px;height:66px;font-size:18px}#bShell.teach{animation:th .5s infinite alternate}@keyframes th{to{box-shadow:0 0 0 7px #7fe9ff88,0 0 30px #7fe9ff}}
+.left #stick{left:auto;right:10px}.left #bBomb{right:auto;left:12px}.left #bShell{right:auto;left:108px}.left #bRage{right:auto;left:64px}
 .nostick #stick{display:none}
 /* 選單 */
 .sc{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);gap:12px;touch-action:none}
@@ -87,13 +88,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:19px}dt{co
   <button id="bPause" type="button" aria-label="暫停"></button>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
   <button id="bRage" type="button" class="act"><span>狂暴</span></button>
-  <button id="bDash" type="button" class="act"><span>衝刺</span></button>
+  <button id="bShell" type="button" class="act"><span>縮殼</span></button>
   <button id="bBomb" type="button" class="act">嘴砲波<small>× <b id="nBomb">3</b></small></button>
 </div>
-<section id="title" class="sc" hidden><h1>阿龜<br>空戰隊</h1><div class="end"><p class="hi">最高分 <span id="hiT">0</span></p><button id="bStart" class="go" type="button">出擊</button><button id="bSetT" class="alt" type="button">設定與操作說明</button></div></section>
+<section id="title" class="sc" hidden><h1>阿龜<br>空戰隊</h1><div class="end"><p class="hi">最高分 <span id="hiT">0</span></p><button id="bStart" class="go" type="button">出擊</button><button id="bCrab" class="alt" type="button">試玩:直接挑戰測速照相蟹</button><button id="bSetT" class="alt" type="button">設定與操作說明</button></div></section>
 <section id="select" class="sc" hidden><h2>選擇難度與關卡</h2><div id="diffs"></div><p id="dDesc"></p><div id="stages" class="scroll"></div><div class="row"><button id="bBackS" class="alt" type="button">返回</button><button id="bGo" class="go" type="button">起飛</button></div></section>
 <section id="settings" class="sc veil scroll" hidden><div class="panel"><h2>設定</h2><div id="opts"></div>
-  <p class="help">會自動開火。搖桿以外的地方也能用手指拖曳,飛機跟著手指走。機身中間的小紅點才是判定點。擦過子彈會累積狂暴,滿了就按「狂暴」;「衝刺」途中無敵。電腦:方向鍵移動、空白鍵嘴砲波、X 衝刺、C 狂暴、P 暫停。</p>
+  <p class="help">會自動開火。搖桿以外的地方也能用手指拖曳,飛機跟著手指走。機身中間的小紅點才是判定點。按住「縮殼」吸收子彈,放開就全部反彈;數字變紅再不放會爆殼受傷。剛縮殼瞬間接到的子彈傷害加倍。擦過子彈會累積狂暴。電腦:方向鍵移動、空白鍵嘴砲波、按住 X 縮殼、C 狂暴、P 暫停。</p>
   <button id="bBackO" class="go" type="button">完成</button></div></section>
 <section id="pause" class="sc veil" hidden><div class="panel"><h2>暫停中</h2><button id="bResume" class="go" type="button">繼續</button><button id="bSetP" class="alt" type="button">設定</button><button id="bRetryP" class="alt" type="button">從本關重來</button><button id="bQuit" class="alt" type="button">回關卡選單</button></div></section>
 <section id="result" class="sc veil" hidden><div class="panel"><h2 id="rName"></h2><div id="rank"></div><dl id="rows"></dl><button id="bNext" class="go" type="button"></button></div></section>
@@ -104,5 +105,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:19px}dt{co
 <script src="js/audio.js"></script>
 <script src="js/data.js"></script>
 <script src="js/game.js"></script>
+<script src="js/shell.js"></script>
 </body>
 </html>
