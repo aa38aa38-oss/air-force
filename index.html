@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>阿龜空戰隊</title>
+<meta name="claude:search" content="原創的直向捲軸彈幕射擊手機遊戲。操控烏龜造型的橘色戰機,用虛擬搖桿或手指拖曳閃避,自動開火,搭配嘴砲波、衝刺、狂暴三顆按鈕。共五關、五個多階段大魔王、四種難度,從稻田、城市、東海岸、夜市打到火山要塞。復古街機風格。">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0e0822">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:dark;--o:#ff6a1a;--y:#ffd23f;--n:#0e0822}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#07040f;color:#fff;font:17px/1.45 Huninn,"Noto Sans TC","PingFang TC",sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{position:fixed;inset:0;width:min(100vw,62vh);margin:auto;overflow:hidden;background:var(--n);container-type:size}
+@supports(height:100dvh){#app{width:min(100vw,62dvh)}}
+#safe{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #7fe9ff;outline-offset:3px}
+/* 遊戲中按鈕 */
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto;position:absolute;touch-action:none}
+#hud{--b:calc(env(safe-area-inset-bottom) + 12px)}
+#bPause{top:calc(env(safe-area-inset-top) + 8px);right:8px;width:44px;height:44px;border-radius:12px;background:rgba(14,8,34,.6);display:grid;place-items:center}
+#bPause::before{content:"";width:16px;height:18px;border:solid #fff;border-width:0 5px}
+#stick{left:10px;bottom:var(--b);width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.05) 40%,rgba(255,255,255,.17));border:2px solid rgba(255,255,255,.35)}
+#stick::after{content:"";position:absolute;inset:-26px -14px -14px -14px;border-radius:50%}
+#knob{position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#ffb27a,var(--o) 60%,#b53f00);border:3px solid rgba(255,255,255,.85);opacity:.8;will-change:transform}
+#stick.on{border-color:#fff}#stick.on #knob{opacity:1}
+.act{border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1.1;font-size:16px;text-shadow:0 1px 3px #000a;border:3px solid rgba(255,255,255,.85);transition:transform .06s}
+.act.on{transform:scale(.9)}.act.off{opacity:.55}
+.act::after{content:"";position:absolute;inset:-14px;border-radius:50%}
+#bBomb{right:12px;bottom:var(--b);width:88px;height:88px;font-size:19px;background:radial-gradient(circle at 38% 28%,#ff9d57,var(--o) 55%,#a83800)}
+#bBomb small{font-size:16px;color:#fff3c4}
+#bDash,#bRage{width:66px;height:66px;border:0;background:conic-gradient(var(--c) var(--p,360deg),rgba(255,255,255,.22) 0)}
+#bDash>span,#bRage>span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--k)}
+#bDash{--c:#7fe9ff;--k:radial-gradient(circle at 38% 28%,#2f8de0,#0b3f8c);right:112px;bottom:calc(var(--b) + 2px)}
+#bRage{--c:#ff7be5;--k:radial-gradient(circle at 38% 28%,#a640e0,#4a0f86);right:76px;bottom:calc(var(--b) + 88px)}
+#bRage.ready{animation:rd .5s infinite alternate}@keyframes rd{to{box-shadow:0 0 0 5px #ff7be588,0 0 26px #ff5fe0;transform:scale(1.08)}}
+.left #stick{left:auto;right:10px}.left #bBomb{right:auto;left:12px}.left #bDash{right:auto;left:112px}.left #bRage{right:auto;left:76px}
+.nostick #stick{display:none}
+/* 選單 */
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);gap:12px;touch-action:none}
+.scroll{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.veil{background:rgba(10,5,26,.82);justify-content:center}
+h1,h2,p,dl{margin:0}h2{font-weight:400;font-size:34px;line-height:1.1;text-align:center}
+#title{background:#0b1020 url(art/title.webp) center/cover}
+#title h1{font-weight:400;font-size:min(19cqw,92px);line-height:1;text-align:center;margin-top:2cqh;color:#fff;-webkit-text-stroke:14px #b02d00;paint-order:stroke fill;transform:skew(-7deg) rotate(-3deg);filter:drop-shadow(0 6px 0 #4d0d00)}
+#title .end{margin-top:auto;display:grid;gap:10px}
+.go{min-height:62px;border-radius:16px;background:linear-gradient(#ffa24d,var(--o) 55%,#d94700);font-size:26px;box-shadow:0 5px 0 #7d2600;text-shadow:0 2px 0 #7d2600;padding:0 18px}
+.go:active,.alt:active{transform:translateY(3px);box-shadow:none}
+.alt{min-height:50px;border-radius:14px;background:#33235f;font-size:19px;padding:0 16px}
+.row{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.hi{text-align:center;color:var(--y);text-shadow:0 2px 4px #000}
+#select{background:linear-gradient(#231246,#0e0822)}
+#diffs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#diffs button{min-height:52px;border-radius:12px;background:#2f2057;font-size:19px;padding:0}
+#diffs [aria-pressed=true]{background:var(--d);color:#160a2c;box-shadow:0 0 0 3px #fff}
+.easy{--d:#7be08a}.normal{--d:#ffd23f}.hard{--d:#ff8a3d}.hell{--d:#ff4a5f}
+#dDesc{text-align:center;color:#d9cffa;font-size:16px}
+#stages{flex:1;display:grid;gap:9px;grid-auto-rows:minmax(76px,1fr);padding:4px}
+#stages button{position:relative;border-radius:14px;background:#222 center/cover;text-align:left;padding:8px 16px;display:grid;align-content:center;overflow:hidden}
+#stages b{font-weight:400;font-size:23px}#stages span{font-size:15px;color:#e6defc}
+#stages img{position:absolute;right:8px;top:50%;height:112%;max-width:46%;object-fit:contain;transform:translateY(-50%);filter:drop-shadow(0 4px 6px #000)}
+#stages i{position:absolute;right:10px;bottom:2px;font-style:normal;font-size:34px;color:var(--y);-webkit-text-stroke:6px #12081f;paint-order:stroke fill}
+#stages [aria-pressed=true]{box-shadow:0 0 0 4px var(--o)}
+#stages :disabled{filter:grayscale(1) brightness(.5);cursor:default}
+.panel{display:grid;gap:12px;width:100%;max-width:380px;margin:0 auto}
+#opts{display:grid;gap:14px}#opts>div>span{display:block;margin-bottom:5px;color:#d9cffa}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:46px;border-radius:11px;background:#33235f}.seg [aria-pressed=true]{background:var(--y);color:#160a2c}
+#rank{font-size:120px;line-height:1;text-align:center;color:var(--y);-webkit-text-stroke:16px #a02000;paint-order:stroke fill;transform:rotate(-6deg)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:19px}dt{color:#d9cffa}dd{margin:0;text-align:right}
+.face{width:120px;border-radius:18px;border:4px solid var(--o);margin:0 auto;display:block}
+.big{font-size:44px;text-align:center;line-height:1.1}.c{text-align:center}
+.help{font-size:15px;color:#d9cffa;text-align:center}
+#ending{background:linear-gradient(rgba(10,5,26,.35),rgba(10,5,26,.9) 70%),url(art/title.webp) center/cover;justify-content:flex-end}
+#loading{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:var(--n)}
+#loading div{width:220px;height:10px;border-radius:5px;background:#33235f;overflow:hidden}#bar{display:block;height:100%;width:0;background:var(--o)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="safe"></div>
+<canvas id="cv" aria-label="阿龜空戰隊遊戲畫面"></canvas>
+<div id="hud" hidden>
+  <button id="bPause" type="button" aria-label="暫停"></button>
+  <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+  <button id="bRage" type="button" class="act"><span>狂暴</span></button>
+  <button id="bDash" type="button" class="act"><span>衝刺</span></button>
+  <button id="bBomb" type="button" class="act">嘴砲波<small>× <b id="nBomb">3</b></small></button>
+</div>
+<section id="title" class="sc" hidden><h1>阿龜<br>空戰隊</h1><div class="end"><p class="hi">最高分 <span id="hiT">0</span></p><button id="bStart" class="go" type="button">出擊</button><button id="bSetT" class="alt" type="button">設定與操作說明</button></div></section>
+<section id="select" class="sc" hidden><h2>選擇難度與關卡</h2><div id="diffs"></div><p id="dDesc"></p><div id="stages" class="scroll"></div><div class="row"><button id="bBackS" class="alt" type="button">返回</button><button id="bGo" class="go" type="button">起飛</button></div></section>
+<section id="settings" class="sc veil scroll" hidden><div class="panel"><h2>設定</h2><div id="opts"></div>
+  <p class="help">會自動開火。搖桿以外的地方也能用手指拖曳,飛機跟著手指走。機身中間的小紅點才是判定點。擦過子彈會累積狂暴,滿了就按「狂暴」;「衝刺」途中無敵。電腦:方向鍵移動、空白鍵嘴砲波、X 衝刺、C 狂暴、P 暫停。</p>
+  <button id="bBackO" class="go" type="button">完成</button></div></section>
+<section id="pause" class="sc veil" hidden><div class="panel"><h2>暫停中</h2><button id="bResume" class="go" type="button">繼續</button><button id="bSetP" class="alt" type="button">設定</button><button id="bRetryP" class="alt" type="button">從本關重來</button><button id="bQuit" class="alt" type="button">回關卡選單</button></div></section>
+<section id="result" class="sc veil" hidden><div class="panel"><h2 id="rName"></h2><div id="rank"></div><dl id="rows"></dl><button id="bNext" class="go" type="button"></button></div></section>
+<section id="over" class="sc veil" hidden><div class="panel"><img class="face" src="art/pilot_hurt.webp" alt=""><h2>阿龜墜機了</h2><p class="c">「這不是我的問題,是鳥太多。」</p><p id="oScore" class="big"></p><p id="oHi" class="hi"></p><p id="oWhere" class="c help"></p><button id="bRetry" class="go" type="button">從本關再來</button><button id="bQuit2" class="alt" type="button">回關卡選單</button></div></section>
+<section id="ending" class="sc" hidden><div class="panel"><h2>黑龜 88 號下架成功</h2><p class="c">火山安靜了,夜市收攤了,大笨鳥也去上班了。阿龜:「87 就是 87,別人學不來的。」</p><p id="eScore" class="hi"></p><p id="eMore" class="c help"></p><button id="bEnd" class="go" type="button">再打一輪</button></div></section>
+<div id="loading"><p>阿龜暖機中…</p><div><i id="bar"></i></div></div>
+</div>
+<script src="js/audio.js"></script>
+<script src="js/data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
