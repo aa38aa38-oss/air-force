@@ -5,14 +5,16 @@
 **開始玩:** https://aa38aa38-oss.github.io/air-force/
 
 - 5 關、5 個多階段 BOSS、4 種難度
-- 手機:左側虛擬搖桿或直接拖曳,右側嘴砲波、衝刺、狂暴,自動開火
-- 電腦:方向鍵移動、空白鍵嘴砲波、X 衝刺、C 狂暴、P 暫停
+- 手機:左側虛擬搖桿或直接拖曳,右側嘴砲波、縮殼、狂暴,自動開火
+- 按住「縮殼」吸收子彈,放開全部反彈;貪心不放會爆殼
+- 電腦:方向鍵移動、空白鍵嘴砲波、按住 X 縮殼、C 狂暴、P 暫停
 
 ## 檔案
 
 - `index.html` 介面
 - `js/data.js` 難度、關卡、敵人、BOSS 招式、台詞(調平衡改這裡)
 - `js/game.js` 主程式
+- `js/shell.js` 縮殼反彈與測速規則
 - `js/audio.js` 即時合成的音效與音樂
 - `art/` 遊戲用圖,`art_src/` 原圖(Gemini 生成)
 - `tools/build_art.py` 去背與壓縮,`tools/serve.py` 本機測試(http://localhost:8787)
