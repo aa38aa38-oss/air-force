@@ -52,9 +52,9 @@ const SHOTR=canv(24,64,x=>{const g=x.createLinearGradient(0,0,0,64);g.addColorSt
 
 /* ---------- 開局、過關 ---------- */
 function newGame(stage,di){
-  OPT.diff=di;put();G.D=DIFFS[di];Object.assign(G,{score:0,lives:G.D.lives,bombs:3,rage:0,rageT:0,combo:0,comboT:0,best:0});
+  OPT.diff=di;put();G.D=stageDiff(di,stage);Object.assign(G,{score:0,lives:G.D.lives,bombs:3,rage:0,rageT:0,combo:0,comboT:0,best:0});
   Object.assign(G.P,{x:W/2,y:H+80,inv:3,pow:'S',lv:Math.min(4,1+stage),mis:Math.min(3,stage),dcd:0,vx:0,vy:0});G.trial=false;startStage(stage)}
-function startStage(n){
+function startStage(n){G.D=stageDiff(G.D.i,n);
   Object.assign(G,{stage:n,st:0,si:0,shots:[],eb:[],en:[],items:[],fx:[],pops:[],beams:[],boss:null,warnT:0,clearT:0,bombT:0,slow:0,cam:null,nameT:3.2,state:'play',flash:0});
   G.stat={kills:0,seen:0,hits:0,graze:0,start:G.score};G.P.y=H+80;G.P.inv=3;G.script=script(n);G.P.shell=false;G.P.abs=0;if(!SAVE.shell){sayLine('smug','按住「縮殼」接子彈,放開轟回去!');G.say.t=7;$('bShell').classList.add('teach')}else say(n?'next':'start');Snd.play('s'+n);show(null);size();updBtns()}
 function script(n){const S=STAGES[n],D=G.D,a=[];let t=3,prev='';
@@ -73,7 +73,7 @@ const cnt=n=>Math.max(4,Math.round(n*G.D.cn));
 function shot(x,y,vx,vy,k=0,r=0,w=0){if(G.eb.length>620)return{};const s=G.D.sp,b={x,y,vx:vx*s,vy:vy*s,k,r:r||[10,10,10,8,13,12][k],w,t:0};G.eb.push(b);return b}
 function aim(e,v,n=1,sp=.2,k=0,ox=0,oy=0){const P=G.P,a=Math.atan2(P.y-e.y-oy,P.x-e.x-ox);for(let i=0;i<n;i++){const q=a+(i-(n-1)/2)*sp;shot(e.x+ox,e.y+oy,Math.cos(q)*v,Math.sin(q)*v,k)}}
 function ring(e,n,v,off=0,k=0,ox=0,oy=0,w=0){for(let i=0;i<n;i++){const a=off+i/n*6.2832;shot(e.x+ox,e.y+oy,Math.cos(a)*v,Math.sin(a)*v,k,0,w)}}
-function beam(e,ox,oy,a,w,warn,life,rot){G.beams.push({e,x:ox,y:oy,a,w,warn,life,rot,t:0});Snd.charge()}
+function beam(e,ox,oy,a,w,warn,life,rot){G.beams.push({e,x:ox,y:oy,a,w,warn:ease(warn,.5),life,rot,t:0});Snd.charge()}
 const canFire=e=>e.y>30&&e.y<H*.6&&e.x>0&&e.x<W&&hyp(e.x-G.P.x,e.y-G.P.y)>170;
 const tick=(e,iv,dt)=>{if((e.fire-=dt*G.D.fr)<=0){e.fire=iv;return canFire(e)}return false};
 const AI={
@@ -92,7 +92,7 @@ function bigAI(e,dt){ // 中 BOSS 與 BOSS 共用:進場 → 招式輪替
   if(!e.in){e.y+=Math.max(60,(e.hy-e.y)*1.8)*dt;if(e.y>=e.hy){e.in=1;e.y=e.hy;e.t=0}return}
   if(e.stun>0){e.stun-=dt;e.shk=1;if(Math.random()<dt*20)puff(e.x+rnd(-60,60),e.y,40);return}
   if(e.brk>0){e.brk-=dt;e.x+=(W/2-e.x)*dt*2;e.y+=(e.hy-e.y)*dt*2;return}
-  if(e.T.boss){const n=M.phases.length,left=e.hp/e.max;if(e.p<n-1&&left<1-(e.p+1)/n){e.p++;e.ai=e.at=0;e.tm={};e.brk=1.6;e.lock=e.slam=0;clearBullets(true);G.beams=[];boom(e.x,e.y,190,30);G.shake=24;Snd.boom(1);drop(e.x-40,e.y,'P');if(e.p%2)drop(e.x+50,e.y,'B');pop(W/2,H*.4,e.p===n-1?'它認真了!':'裝甲破壞!','#ff8a3d',54);return}}
+  if(e.T.boss){const n=M.phases.length,left=e.hp/e.max;if(e.p<n-1&&left<1-(e.p+1)/n){e.p++;e.ai=e.at=0;e.tm={};e.brk=1.6;e.lock=e.slam=e.dive=0;clearBullets(true);G.beams=[];boom(e.x,e.y,190,30);G.shake=24;Snd.boom(1);drop(e.x-40,e.y,'P');if(e.p%2)drop(e.x+50,e.y,'B');pop(W/2,H*.4,e.p===n-1?'它認真了!':'裝甲破壞!','#ff8a3d',54);return}}
   else if(e.t>24){e.y-=170*dt;if(e.y<-260)e.gone=1;return}
   const A=PH.a[e.ai%PH.a.length];if(e.at===0&&A[0]&&e.T.boss){e.an=A[0];e.ant=1.8}
   e.at+=dt;e.ant-=dt;e.lock=0;for(let i=2;i<A.length;i++)A[i](e,dt);
@@ -271,6 +271,9 @@ function drawPlayer(){const P=G.P;if(G.state!=='play'&&G.state!=='pause')return;
   if(P.mz>0&&P.pow==='S'){c.globalCompositeOperation='lighter';spr(GLOW,P.x,P.y-56,54);c.globalCompositeOperation='source-over'}
   c.fillStyle='#fff';c.beginPath();c.arc(P.x,P.y,7,0,7);c.fill();c.fillStyle='#ff2e63';c.beginPath();c.arc(P.x,P.y,4.5,0,7);c.fill()} // 判定點
 function drawBullets(){for(const b of G.eb){const i=B[b.k];if(b.k===3){c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx));c.drawImage(i,-28,-12,56,24);c.restore()}else{const z=(b.k===1?44:b.k===4?52:46)*(b.split?1.35+.1*Math.sin(b.t*25):1);c.drawImage(i,b.x-z/2,b.y-z/2,z,z)}}}
+function drawDive(){const e=G.boss,k=e&&!e.dead&&e.dive;if(!k||k>=1.5)return;const lock=k>.6,x=e.cx,y=e.y,h=H-y; // 俯衝落點:橘色還在瞄準,紅色已鎖定
+  c.save();c.globalAlpha=(lock?.34:.18)+(Math.sin(G.t*(lock?34:14))>0?.1:0);c.fillStyle=lock?'#ff2438':'#ff9a2e';c.fillRect(x-122,y,244,h);c.globalAlpha=.9;c.fillRect(x-122,y,5,h);c.fillRect(x+117,y,5,h);c.restore();
+  if(lock)txt('快閃開!',clamp(x,130,W-130),H*.52,44,'#fff','center',10,'#b00020')}
 function drawBeams(){for(const b of G.beams){const x=b.x+(b.e?b.e.x:0),y=b.y+(b.e?b.e.y:0),on=b.t>b.warn;c.save();c.translate(x,y);c.rotate(b.a);
   if(!on){c.globalAlpha=.35+.35*Math.sin(b.t*30);c.fillStyle='rgba(255,40,60,.35)';c.fillRect(0,-b.w/2,1900,b.w);c.fillStyle='#ff5a6e';c.fillRect(0,-2,1900,4)}
   else{const k=Math.min(1,(b.t-b.warn)*12,(b.warn+b.life-b.t)*7),w=b.w*k*(1+.08*Math.sin(G.t*70));c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,40,30,.45)';c.fillRect(0,-w*.75,1900,w*1.5);c.fillStyle='rgba(255,150,60,.85)';c.fillRect(0,-w*.5,1900,w);c.fillStyle='#fff';c.fillRect(0,-w*.22,1900,w*.44);spr(GLOW,0,0,b.w*3)}c.restore()}}
@@ -301,7 +304,7 @@ function drawHUD(){const P=G.P,y=safeT,g=c.createLinearGradient(0,0,0,130+y);g.a
     if(i.width){c.globalAlpha=.35;spr(i,W/2,Y,300,300*i.height/i.width);c.globalAlpha=1}if(k)txt('警告',W/2,Y+4,96,'#fff','center',14,'#8c0014');txt(BOSSES[STAGES[G.stage].boss].name+' 接近中',W/2,Y+62,36,'#ffd23f','center',8)}
   if(G.clearT>0&&G.clearT<3.4)txt('擊破!',W/2,H*.42,110,'#ffd23f','center',18,'#a02000')}
 function render(){c.setTransform(dpr*scale,0,0,dpr*scale,0,0);c.save();const s=calm?0:G.shake;if(s>.5)c.translate(rnd(-s,s)*.6,rnd(-s,s)*.6);
-  drawBG();for(const e of G.en)if(e.T.ground)drawEnemy(e);drawAir();
+  drawBG();for(const e of G.en)if(e.T.ground)drawEnemy(e);drawAir();drawDive();
   for(const e of G.en)if(e.T.boss||e.T.mid&&!e.T.ground)drawEnemy(e);for(const e of G.en)if(!e.T.ground&&!e.T.boss&&!e.T.mid)drawEnemy(e);
   c.globalCompositeOperation='lighter';for(const s of G.shots){c.save();c.translate(s.x,s.y);c.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);if(s.rf){spr(s.rf>1?GLOW:CY,0,8,s.rf>1?58:46,86);c.fillStyle='#fff';c.fillRect(-4,-14,8,26)}else if(s.m){spr(GLOW,0,12,22,34);c.fillStyle='#d8ffe8';c.fillRect(-4,-12,8,22)}else c.drawImage(s.rg?SHOTR:SHOT,-11,-28,22,58);c.restore()}c.globalCompositeOperation='source-over';
   drawItems();drawPlayer();drawFX();drawBeams();drawBullets();drawCam();
@@ -339,13 +342,13 @@ function stageClear(){const s=G.stat,r=s.seen?s.kills/s.seen:1,no=s.hits===0,bon
   $('rank').textContent=rank;$('rName').textContent=`第 ${G.stage+1} 關 ${STAGES[G.stage].name} 完成`;
   $('rows').innerHTML=[['擊落率',Math.min(100,Math.round(r*100))+'%'],['最高連擊',G.best],['反彈子彈',s.refl||0],...(s.ticket?[['超速罰單',s.ticket+' 張']]:[]),['被擊中',no?'零!無傷通關':s.hits+' 次'],['過關獎勵','+'+bonus.toLocaleString('en-US')],['總分',G.score.toLocaleString('en-US')]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('bNext').textContent=G.trial?'再挑戰一次':G.stage===4?'看結局':'前進下一關';show('result');Snd.resume()}
-function nextStage(){if(G.trial){tryCrab();return}if(G.stage===4){G.state='menu';$('eScore').textContent=`${G.D.name}難度 總分 ${G.score.toLocaleString('en-US')}`;$('eMore').textContent=G.D.id==='hell'?'地獄都被你打穿了,阿龜宣布退休三天。':`下次試試「${DIFFS[DIFFS.indexOf(G.D)+1].name}」難度?`;Snd.play('title');show('ending')}
+function nextStage(){if(G.trial){tryCrab();return}if(G.stage===4){G.state='menu';$('eScore').textContent=`${G.D.name}難度 總分 ${G.score.toLocaleString('en-US')}`;$('eMore').textContent=G.D.id==='hell'?'地獄都被你打穿了,阿龜宣布退休三天。':`下次試試「${DIFFS[G.D.i+1].name}」難度?`;Snd.play('title');show('ending')}
   else{if(G.lives<9)G.lives++;G.bombs=Math.min(6,G.bombs+1);startStage(G.stage+1)}}
 function overScreen(){$('oScore').textContent=G.score.toLocaleString('en-US');$('oHi').textContent=G.newHi?'新紀錄!':'最高 '+(SAVE.hi[G.D.id]||0).toLocaleString('en-US');$('oWhere').textContent=`倒在第 ${G.stage+1} 關 ${STAGES[G.stage].name}${G.boss?',只差 '+BOSSES[G.boss.type].name+' '+Math.ceil(G.boss.hp/G.boss.max*100)+'% 血量':''}`;releaseAll();show('over')}
 const on=(id,f)=>$(id).addEventListener('click',()=>{Snd.init();Snd.ui();f()});
 on('bStart',select);on('bSetT',()=>settings('title'));on('bGo',()=>newGame(selS,selD));on('bBackS',title);on('bBackO',()=>{back==='pause'?show('pause'):title()});
-on('bResume',resume);on('bSetP',()=>{settings('pause')});on('bRetryP',()=>G.trial?tryCrab():newGame(G.stage,DIFFS.indexOf(G.D)));on('bQuit',()=>{Snd.resume();select();Snd.play('title')});
-on('bNext',nextStage);on('bRetry',()=>G.trial?tryCrab():newGame(G.stage,DIFFS.indexOf(G.D)));on('bQuit2',()=>{select();Snd.play('title')});on('bEnd',select);
+on('bResume',resume);on('bSetP',()=>{settings('pause')});on('bRetryP',()=>G.trial?tryCrab():newGame(G.stage,G.D.i));on('bQuit',()=>{Snd.resume();select();Snd.play('title')});
+on('bNext',nextStage);on('bRetry',()=>G.trial?tryCrab():newGame(G.stage,G.D.i));on('bQuit2',()=>{select();Snd.play('title')});on('bEnd',select);
 $('bPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause()});$('bPause').addEventListener('click',e=>{if(e.detail===0)pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Snd.suspend()}else if(G.state!=='pause')Snd.resume()});addEventListener('blur',releaseAll);
 addEventListener('pointerdown',()=>Snd.init(),{once:true});

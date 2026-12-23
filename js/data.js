@@ -6,10 +6,20 @@ const DIFFS=[
   {id:'hell',name:'地獄',desc:'2 條命,敵人死掉還會回敬你',lives:2,sp:1.32,fr:1.7,hp:1.5,wave:1.75,cn:1.5,mul:4,revenge:true},
 ];
 
+/* 逐關爬升:乘在難度上。sp 彈速 fr 射擊頻率 hp 血量 wave 敵量 cn 彈幕密度。第一關當教學關,第五關才是全力 */
+const RAMP=[
+  {sp:.68,fr:.5,hp:.65,wave:.58,cn:.6},
+  {sp:.77,fr:.64,hp:.76,wave:.7,cn:.72},
+  {sp:.83,fr:.73,hp:.83,wave:.8,cn:.8},
+  {sp:.88,fr:.81,hp:.87,wave:.88,cn:.86},
+  {sp:.93,fr:.89,hp:.91,wave:.95,cn:.92},
+];
+const stageDiff=(di,n)=>{const d={...DIFFS[di],i:di};for(const k in RAMP[n])d[k]*=RAMP[n][k];return d};
+
 /* waves:[開始可出現的秒數, 波次名稱] */
 const STAGES=[
   {name:'稻田上空',sub:'大笨鳥的早餐時間',speed:130,dim:.12,fx:'cloud',boss:'boss1',mid:['carrier'],
-   waves:[[0,'birdV'],[0,'birdS'],[0,'birdV'],[6,'tanks'],[12,'hawks'],[12,'birdS'],[18,'balloon'],[26,'drones'],[40,'birdX']]},
+   waves:[[0,'birdV'],[0,'birdS'],[0,'birdV'],[8,'balloon'],[14,'tanks'],[20,'birdS'],[24,'hawks'],[44,'drones'],[52,'birdX']]},
   {name:'城市黃昏',sub:'垃圾車不落地',speed:170,dim:.05,fx:'cloud',boss:'boss2',mid:['spider'],
    waves:[[0,'drones'],[0,'tanks'],[0,'hawks'],[8,'birdX'],[14,'mines'],[20,'gunship'],[20,'balloon'],[34,'droneLine']]},
   {name:'東海岸',sub:'前有測速照相',speed:190,dim:0,fx:'cloud',boss:'boss3',mid:['sub'],
@@ -46,21 +56,23 @@ const ET={
 /* 彈幕零件。每個零件是 (e,dt)=>{},同一招可以疊好幾個一起跑。
    k 子彈外觀:0 粉圓 1 音符 2 黃圓 3 藍針 4 珍珠 5 火球 */
 let _id=0;
+// 前面關卡與輕鬆難度的預警時間較長
+const ease=(t,k)=>t*(1+Math.max(0,1-G.D.fr)*k*1.6);
 const every=(e,id,iv,dt)=>{const T=e.tm;if(T[id]===undefined)T[id]=0;T[id]-=dt*G.D.fr;if(T[id]<=0){T[id]+=iv;return true}return false};
 const E_={
-  fan:(iv,n,sp,v,k=0,ox=0,oy=0)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt))aim(e,v,n,sp,k,ox,oy)}},
+  fan:(iv,n,sp,v,k=0,ox=0,oy=0)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt))aim(e,v,Math.max(1,Math.round(n*Math.min(1,G.D.cn))),sp,k,ox,oy)}},
   ring:(iv,n,v,k=0,ox=0,oy=0,w=0)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt)){e.rc=(e.rc||0)+1;ring(e,cnt(n),v,e.rc*.17,k,ox,oy,w)}}},
   spiral:(iv,arms,v,rot,k=0,ox=0,oy=0,w=0)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt))ring(e,arms,v,e.t*rot,k,ox,oy,w)}},
   wall:(iv,v,k=2)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt)){const gap=Math.floor(rnd(1,11));for(let i=0;i<13;i++)if(Math.abs(i-gap)>1)shot(i*60,-10,0,v,k)}}},
   rain:(iv,v,k=0)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt))shot(rnd(20,700),-10,rnd(-40,40),v*rnd(.8,1.2),k)}},
   split:(iv,v,n,k=4,ox=0,oy=0)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt)){const a=Math.atan2(G.P.y-e.y-oy,G.P.x-e.x-ox)+rnd(-.35,.35);const b=shot(e.x+ox,e.y+oy,Math.cos(a)*v,Math.sin(a)*v,k,18);b.split=rnd(.8,1.3);b.n=cnt(n)}}},
   beam:(iv,ox=0,oy=0,w=46,follow=false)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt)){const a=Math.atan2(G.P.y-e.y-oy,G.P.x-e.x-ox);beam(e,ox,oy,a,w,.9,.7,0)}}},
-  spin:(n,rot,w=34)=>{const id=_id++;return(e,dt)=>{if(every(e,id,99,dt))for(let i=0;i<n;i++)beam(e,0,0,Math.PI/2+Math.PI/n+i/n*6.283,w,1.3,4.6,rot)}},
+  spin:(n,rot,w=34)=>{const id=_id++;return(e,dt)=>{if(every(e,id,99,dt)){const k=Math.max(2,Math.round(n*Math.min(1,G.D.cn)));for(let i=0;i<k;i++)beam(e,0,0,Math.PI/2+Math.PI/k+i/k*6.283,w,1.3,4.6,rot)}}},
   cols:(iv,n,w=60)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt)){const s=Math.floor(rnd(0,6));for(let i=0;i<n;i++)beam(null,60+((s+i*2)%6)*120,-10,Math.PI/2,w,1,.6,0)}}},
   call:(iv,p)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt)&&G.en.length<22)spawnWave(p)}},
   mis:(iv,ox,oy)=>{const id=_id++;return(e,dt)=>{if(every(e,id,iv,dt))for(const d of[-1,1])mk('emis',e.x+d*ox,e.y+oy,{vx:d*200,vy:60})}},
   cam:()=>{const id=_id++;return(e,dt)=>{if(every(e,id,99,dt)&&!G.cam){G.cam={e,t:0,top:0};Snd.warn()}}}, // 測速,規則在 shell.js
-  charge:()=>(e,dt)=>{const c=e.at;if(c<.8){e.shk=5;e.cx=G.P.x}else if(c<1.5){e.x+=(e.cx-e.x)*dt*5;e.y+=1150*dt*(e.y<G.floor-150?1:0);if(!e.slam&&e.y>=G.floor-150){e.slam=1;G.shake=22;ring(e,cnt(22),230,0,5);Snd.boom(1)}}else{e.slam=0;e.y+=(e.hy-e.y)*dt*2.4}e.lock=c<3},
+  charge:()=>(e,dt)=>{const c=e.at,w=ease(.8,.9);if(c<w){e.shk=5;if(c<w*.6||!e.cx)e.cx=G.P.x;e.dive=c/w}else if(c<w+.7){e.x+=(e.cx-e.x)*dt*5;e.y+=1150*dt*(e.y<G.floor-150?1:0);if(!e.slam&&e.y>=G.floor-150){e.slam=1;G.shake=22;ring(e,cnt(22),230,0,5);Snd.boom(1)}}else{e.slam=e.dive=0;e.y+=(e.hy-e.y)*dt*2.4}e.lock=c<w+2.2},
 };
 /* BOSS:階段 → 招式輪替。m=移動幅度/速度 */
 const BOSSES={

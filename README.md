@@ -12,7 +12,7 @@
 ## 檔案
 
 - `index.html` 介面
-- `js/data.js` 難度、關卡、敵人、BOSS 招式、台詞(調平衡改這裡)
+- `js/data.js` 難度、關卡、敵人、BOSS 招式、台詞(調平衡改這裡);各關難度爬升看 `RAMP`
 - `js/game.js` 主程式
 - `js/shell.js` 縮殼反彈與測速規則
 - `js/audio.js` 即時合成的音效與音樂
