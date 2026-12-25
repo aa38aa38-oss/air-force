@@ -17,12 +17,13 @@ const G={state:'load',D:DIFFS[1],t:0,st:0,stage:0,score:0,lives:3,bombs:3,rage:0
   shots:[],eb:[],en:[],items:[],fx:[],pops:[],beams:[],boss:null,script:[],si:0,bombT:0,warnT:0,clearT:0,overT:0,say:null,nameT:0,stat:null};
 let H=1280,scale=1,dpr=1,maxDpr=2,safeT=0,safeB=0,PAD=210;
 
+const WIDE=matchMedia('(orientation:landscape) and (max-height:500px)'); // 手機橫拿:搖桿和按鈕在畫面外側,不用替它們留位置
 function size(){
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   dpr=Math.min(devicePixelRatio||1,maxDpr);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);scale=w/W;G.H=H=h/scale;
   const cs=getComputedStyle($('safe'));safeT=(parseFloat(cs.paddingTop)||0)/scale;safeB=(parseFloat(cs.paddingBottom)||0)/scale;
-  const pads=OPT.ctrl==='stick';PAD=(pads?Math.min(250,H*.19):130)+safeB;
-  G.floor=H-PAD;G.P.y=Math.min(G.P.y,G.floor);
+  const pads=OPT.ctrl==='stick'&&!WIDE.matches;PAD=(pads?Math.min(250,H*.19):130)+safeB;
+  G.floor=H-PAD;G.P.y=Math.min(G.P.y,G.floor);if(G.state==='pause')render();
 }
 new ResizeObserver(size).observe(cv);
 
@@ -220,7 +221,7 @@ sEl.addEventListener('pointerdown',e=>{e.preventDefault();if(stick.id!==null)ret
 sEl.addEventListener('pointermove',e=>{if(e.pointerId===stick.id)stickMove(e)});
 function stickEnd(e){if(e&&e.pointerId!==stick.id)return;stick.id=null;stick.x=stick.y=0;kEl.style.transform='';sEl.classList.remove('on')}
 for(const v of['pointerup','pointercancel','lostpointercapture'])sEl.addEventListener(v,stickEnd);
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(G.state==='over'&&G.overT>1.4)return;if(drag.id!==null)return;drag.id=e.pointerId;drag.lx=e.clientX;drag.ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+$('app').addEventListener('pointerdown',e=>{if(e.target!==cv&&e.target!==$('app'))return;e.preventDefault();if(G.state==='over'&&G.overT>1.4)return;if(drag.id!==null)return;drag.id=e.pointerId;drag.lx=e.clientX;drag.ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const k=OPT.sens/scale;drag.dx+=(e.clientX-drag.lx)*k;drag.dy+=(e.clientY-drag.ly)*k;drag.lx=e.clientX;drag.ly=e.clientY});
 function dragEnd(e){if(!e||e.pointerId===drag.id)drag.id=null}
 for(const v of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(v,dragEnd);
@@ -350,7 +351,7 @@ on('bStart',select);on('bSetT',()=>settings('title'));on('bGo',()=>newGame(selS,
 on('bResume',resume);on('bSetP',()=>{settings('pause')});on('bRetryP',()=>G.trial?tryCrab():newGame(G.stage,G.D.i));on('bQuit',()=>{Snd.resume();select();Snd.play('title')});
 on('bNext',nextStage);on('bRetry',()=>G.trial?tryCrab():newGame(G.stage,G.D.i));on('bQuit2',()=>{select();Snd.play('title')});on('bEnd',select);
 $('bPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause()});$('bPause').addEventListener('click',e=>{if(e.detail===0)pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Snd.suspend()}else if(G.state!=='pause')Snd.resume()});addEventListener('blur',releaseAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Snd.suspend()}else if(G.state!=='pause')Snd.resume()});addEventListener('blur',releaseAll);WIDE.addEventListener('change',()=>{releaseAll();pause()});
 addEventListener('pointerdown',()=>Snd.init(),{once:true});
 Object.assign(Snd.on,{mus:OPT.mus,sfx:OPT.sfx});
 if(document.fonts&&document.fonts.load)document.fonts.load(`24px Huninn`,'阿龜').catch(()=>{});
