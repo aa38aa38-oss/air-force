@@ -8,8 +8,8 @@ function shellOff(){const P=G.P;if(!P.shell)return;P.shell=false;const n=Math.fl
   const tg=G.en.filter(e=>!e.dead&&e.y>-10&&e.y<P.y+80&&e.x>-20&&e.x<W+20),big=tg.filter(e=>e.T.boss||e.T.mid),dm=SHELL.dmg*(G.rageT>0?1.5:1);
   for(let i=0;i<n;i++){const a=-Math.PI/2+((i+.5)/n-.5)*2.5,hot=i<pf,t=big.length&&i%4?big[i%big.length]:tg[i%tg.length];
     G.shots.push({x:P.x+Math.cos(a)*50,y:P.y+Math.sin(a)*50,vx:Math.cos(a)*620,vy:Math.sin(a)*620,d:dm*(hot?2:1),r:15,m:1,rf:hot?2:1,tg:t,life:2.2})}
-  G.shake=Math.max(G.shake,6+n*.5);G.fx.push({k:'w',x:P.x,y:P.y,r:170+n*4,t:0,life:.4});Snd.reflect();buzz(n>20?[30,20,70]:35);
-  pop(P.x,P.y-100,pf>=3?`神反彈 ×${n}`:`反彈 ×${n}`,pf>=3?'#ffd23f':'#7fe9ff',pf>=3?52:42);if(n>=22)say('reflect');
+  P.kick=26;hitstop(n>=10?.08:.04,1);G.shake=Math.max(G.shake,6+n*.5);G.fx.push({k:'w',x:P.x,y:P.y,r:170+n*4,t:0,life:.4});Snd.reflect();buzz(n>20?[30,20,70]:35);
+  pop(P.x,P.y-100,pf>=3?`神反彈 ×${n}`:`反彈 ×${n}`,pf>=3?'#ffd23f':'#7fe9ff',pf>=3?52:42);if(n>=22&&!G.tut)say('reflect');tutReflect(n);
   if(!SAVE.shell){SAVE.shell=1;put();$('bShell').classList.remove('teach')}}
 function shellAdd(n,x,y){const P=G.P;P.abs+=n;if(P.sht<SHELL.perfect)P.pf+=n;G.score+=Math.round(30*n*G.D.mul);if(Math.random()<.6)spark(x,y,'#7fe9ff');Snd.absorb();
   if(P.abs>=SHELL.cap){P.shell=false;P.abs=0;P.dcd=P.dcm=2.5;pop(P.x,P.y-100,'爆殼!','#ff5a6e',60);P.inv=0;playerHit();return true}}

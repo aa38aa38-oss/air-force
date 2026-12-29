@@ -15,6 +15,7 @@
 - `js/data.js` 難度、關卡、敵人、BOSS 招式、台詞(調平衡改這裡);各關難度爬升看 `RAMP`
 - `js/game.js` 主程式
 - `js/shell.js` 縮殼反彈與測速規則
+- `js/open.js` 開場教學、BOSS 前重來、連續失敗放水
 - `js/audio.js` 即時合成的音效與音樂
 - `art/` 遊戲用圖,`art_src/` 原圖(Gemini 生成)
 - `tools/build_art.py` 去背與壓縮,`tools/serve.py` 本機測試(http://localhost:8787)

@@ -40,8 +40,11 @@ const Snd=(()=>{
     play(k){if(song!==SONGS[k]){song=SONGS[k];step=0;next=0}},stop(){song=null},
     suspend(){ac&&ac.suspend()},resume(){ac&&ac.resume()},
     shoot:gate('s',95,()=>tone(900,300,.05,.05,'square')),
-    hit:gate('h',60,()=>nz(.04,.1,5000,2000)),
-    boom:gate('b',55,(b=0)=>{nz(b?.7:.28,b?.9:.4,b?1400:2200,60);tone(b?120:180,35,b?.6:.22,b?.7:.3,'sine')}),
+    hit:gate('h',60,()=>{const v=.9+Math.random()*.2;nz(.04,.1,5000*v,2000*v)}),
+    ting:gate('tg',90,()=>tone(2100,1700,.05,.07,'triangle')),
+    // 連擊越高音越高,五聲音階所以怎麼疊都好聽
+    chain:gate('cn',70,n=>{if(n<2)return;const i=Math.min(n-2,19),f=m(62+[0,2,4,7,9][i%5]+12*Math.floor(i/5)*.999);tone(f,f*1.01,.11,.13,'triangle')}),
+    boom:gate('b',55,(b=0)=>{nz(b?.7:.28,b?.9:.4,b?1400:2200,60);tone((b?120:180)*(.92+Math.random()*.16),35,b?.6:.22,b?.7:.3,'sine')}),
     big:gate('B',300,()=>{for(let i=0;i<6;i++)nz(.6,.8,1800,50,ac.currentTime+i*.17);tone(200,25,1.6,.8,'sawtooth')}),
     pick:gate('p',50,()=>{tone(660,660,.06,.2);tone(990,990,.1,.2,'square',ac.currentTime+.06)}),
     coin:gate('c',45,()=>tone(1300,1750,.07,.1)),
