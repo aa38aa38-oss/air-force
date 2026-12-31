@@ -19,6 +19,7 @@
 - `js/shell.js` 縮殼反彈與測速規則
 - `js/open.js` 開場教學、BOSS 前重來、連續失敗放水
 - `js/coop.js` 雙人合作規則與房間畫面,`js/net.js` 連線(不用自己的伺服器)
-- `js/audio.js` 即時合成的音效與音樂
+- `js/audio.js` 即時合成的音效,以及播放 `audio/` 的背景音樂
+- `audio/` 八首背景音樂(Gemini 作曲):標題、五關、BOSS、最終 BOSS;由 `tools/build_music.py` 剪成無縫循環
 - `art/` 遊戲用圖,`art_src/` 原圖(Gemini 生成)
 - `tools/build_art.py` 去背與壓縮,`tools/serve.py` 本機測試(http://localhost:8787),`tools/duo.html` 一頁兩支手機測連線

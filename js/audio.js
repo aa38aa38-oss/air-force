@@ -1,16 +1,16 @@
-/* 音效與音樂:全部用 Web Audio 即時合成,沒有音檔、沒有版權問題 */
+/* 音效:Web Audio 即時合成。音樂:audio/ 裡的曲子(Gemini 作曲,tools/build_music.py 剪成循環);載不到時改用下面的合成音樂 */
 const Snd=(()=>{
-  let ac,master,mus,sfx,noise,timer,step=0,next=0,song=null;const last={};
+  let ac,master,mus,sfx,bgm,noise,timer,step=0,next=0,song=null;const last={};
   const on={mus:true,sfx:true};
   function init(){
     if(ac){if(ac.state!=='running')ac.resume();return}
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
     const cp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=.8;master.connect(cp);cp.connect(ac.destination);
-    mus=ac.createGain();sfx=ac.createGain();mus.connect(master);sfx.connect(master);apply();
+    mus=ac.createGain();sfx=ac.createGain();mus.connect(master);sfx.connect(master);bgm=ac.createGain();bgm.connect(master);apply();
     noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    timer=setInterval(sched,60);ac.resume();
+    timer=setInterval(sched,60);ac.resume();tune();
   }
-  function apply(){if(ac){mus.gain.value=on.mus?.34:0;sfx.gain.value=on.sfx?.55:0}}
+  function apply(){if(ac){mus.gain.value=on.mus?.34:0;bgm.gain.value=on.mus?BGM:0;sfx.gain.value=on.sfx?.55:0;tune()}}
   function tone(f,f2,len,vol,type='square',t=ac.currentTime,out=sfx){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.02)}
   function nz(len,vol,f,f2,t=ac.currentTime,out=sfx,type='lowpass'){const s=ac.createBufferSource(),g=ac.createGain(),b=ac.createBiquadFilter();s.buffer=noise;b.type=type;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(Math.max(30,f2),t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+len+.02)}
   // 同一種音效設最短間隔,彈幕多時才不會爆音
@@ -27,7 +27,19 @@ const Snd=(()=>{
     boss:{bpm:176,roots:[40,40,41,39],lead:[12,12,null,12,18,null,17,null,12,12,null,12,19,18,15,13],hard:1},
     final:{bpm:186,roots:[36,39,37,42],lead:[24,19,18,19,24,19,18,15,24,19,18,19,27,25,24,18],hard:1},
   };
-  function sched(){if(!song||!on.mus||ac.state!=='running'){next=0;return}const S=song,sl=60/S.bpm/4;if(!next||next<ac.currentTime-.2)next=ac.currentTime+.05;
+  /* 曲子:每首一段循環,秒數由 tools/build_music.py 印出。檔案前後各多 PAD 秒,手機解碼多出的空白就不會被循環到 */
+  const LEN={title:60,s0:62.4,s1:62.4,s2:75.2,s3:60.8,s4:66,boss:67.7365,final:66.6667},PAD=.25,BGM=.36,LOUD={boss:1.25,final:1.25},VER='1';   // 音量對齊舊音樂,音效才不會被蓋過
+  const bufs={},bad={};let key=null,cur=null,curK=null;
+  const near=k=>k==='title'?[k]:k==='final'||k==='boss'?[k]:[k,k==='s4'?'final':'boss'];   // 只留現在和接下來要用的,省手機記憶體
+  function load(k){if(bufs[k]||performance.now()-(bad[k]||-1e9)<15000)return bufs[k];
+    return bufs[k]=fetch(`audio/${k}.mp3?v=${VER}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n))).catch(()=>{delete bufs[k];bad[k]=performance.now();return null})}
+  function fade(sec){if(!cur)return;const{s,g}=cur,t=ac.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+sec);s.stop(t+sec+.05);cur=null;curK=null}
+  async function tune(){if(!ac||!on.mus)return;const k=key;if(!k){fade(.5);return}if(curK===k)return;fade(.35);
+    for(const o in bufs)if(!near(k).includes(o))delete bufs[o];
+    const b=await load(k);if(key!==k||curK===k||!on.mus)return;if(!b)return;delete bad[k];
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=PAD;s.loopEnd=PAD+LEN[k];s.connect(g);g.connect(bgm);g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(LOUD[k]||1,ac.currentTime+.06);s.start(0,PAD);cur={s,g};curK=k;
+    setTimeout(()=>{if(key!==k)return;near(k).forEach(load);if(k==='title')fetch(`audio/s0.mp3?v=${VER}`).catch(()=>{})},5000)}   // 先抓第一關,起飛時馬上有音樂;晚 5 秒才抓,剛點下去時手機才不會卡
+  function sched(){if(key&&!curK&&!bad[key]||curK){next=0;return}if(!song||!on.mus||ac.state!=='running'){next=0;return}const S=song,sl=60/S.bpm/4;if(!next||next<ac.currentTime-.2)next=ac.currentTime+.05;
     while(next<ac.currentTime+.18){const i=step%16,bar=Math.floor(step/16)%4,sec=Math.floor(step/64)%3,r=S.roots[bar],t=next;
       if(i%4===0||(S.hard&&i%4===3)){tone(150,45,.13,.8,'sine',t,mus)}
       if(i===4||i===12){nz(.13,.45,3500,900,t,mus)}
@@ -37,7 +49,7 @@ const Snd=(()=>{
       if(sec!==1&&i%2===1)tone(m(r+[0,7,12,15][(i>>1)%4]+12),m(r+[0,7,12,15][(i>>1)%4]+12),sl,.07,'triangle',t,mus);
       step++;next+=sl}}
   return{init,on,apply,
-    play(k){if(song!==SONGS[k]){song=SONGS[k];step=0;next=0}},stop(){song=null},
+    play(k){if(song!==SONGS[k]){song=SONGS[k];step=0;next=0}key=k;tune()},stop(){song=null;key=null;tune()},now:()=>({key,curK,bufs:Object.keys(bufs),bad:Object.keys(bad)}),
     suspend(){ac&&ac.suspend()},resume(){ac&&ac.resume()},
     shoot:gate('s',95,()=>tone(900,300,.05,.05,'square')),
     hit:gate('h',60,()=>{const v=.9+Math.random()*.2;nz(.04,.1,5000*v,2000*v)}),
