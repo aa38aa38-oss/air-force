@@ -28,6 +28,7 @@ def cells(n,k,names,w):
             h,s,v=Image.merge('RGB',p.split()[:3]).convert('HSV').split();q=Image.merge('HSV',(h.point(lambda z:(z+115)%256),s,v)).convert('RGB');q.putalpha(p.getchannel('A'));p=q
         save(p,nm,w.get(nm,w[0]))
 save(trim(key(load('player'))),'player',260)
+cells('ships',2,['ship2','ship3','ship4'],{0:260})
 cells('enemies',3,['bird','hawk','drone','tank','turret','balloon','mine','gunship','manta'],{0:190,'turret':110,'tank':130,'mine':150})
 cells('mids',2,['carrier','sub','spider','bomber'],{0:400,'sub':200})
 for i in range(1,6): save(trim(key(load(f'boss{i}'))),f'boss{i}',620 if i!=2 else 540)
@@ -35,6 +36,8 @@ for i in range(1,6):
     a=np.asarray(load(f'bg{i}').crop((3,3,753,1341))).astype(float);B=150;t=np.linspace(0,1,B)[:,None,None];t=t*t*(3-2*t)
     o=a[:-B].copy();o[:B]=a[:B]*t+a[-B:]*(1-t);save(Image.fromarray(o.astype('uint8')),f'bg{i}',720,80)
 save(load('title'),'title',720,84)
-p=load('pilot');h=p.width//2
-for i,nm in enumerate(['smug','shout','hurt','alarm']):
-    x,y=i%2*h,i//2*h;save(p.crop((x+40,y+30,x+h-40,y+h-50)),'pilot_'+nm,180)
+for f,n in [('pilot','pilot'),('pilot2','pilot2'),('pilot3','pilot3'),('pilot4','pilot4')]:
+    if not os.path.exists(os.path.join(S,f'ag_{f}.png')): continue
+    p=load(f);h=p.width//2
+    for i,nm in enumerate(['smug','shout','hurt','alarm']):
+        x,y=i%2*h,i//2*h;save(p.crop((x+40,y+30,x+h-40,y+h-50)),f'{n}_{nm}',180)

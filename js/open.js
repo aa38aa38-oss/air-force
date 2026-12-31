@@ -38,11 +38,11 @@ let CP=null;
 function saveCP(){if(G.trial)return;const P=G.P;CP={stage:G.stage,score:G.score,pow:P.pow,lv:Math.max(P.lv,Math.min(4,1+G.stage)),mis:Math.max(P.mis,Math.min(3,G.stage)),kills:G.stat.kills,seen:G.stat.seen,refl:G.stat.refl||0,start:G.stat.start}}
 const canCP=()=>!G.trial&&CP&&CP.stage===G.stage;
 function bossRetry(){const k=CP,h=G.stat.hits;newGame(k.stage,G.D.i);CP=k;G.score=k.score;Object.assign(G.P,{pow:k.pow,lv:k.lv,mis:k.mis,rage:0});Object.assign(G.stat,{kills:k.kills,seen:k.seen,refl:k.refl,start:k.start,hits:h});
-  G.script=[...(G.D.mercy?[[BOSS_T-4.5,'gift']]:[]),...G.script.filter(s=>s[0]>=BOSS_T-4)];G.st=BOSS_T-5;G.P.y=G.floor-120;G.nameT=0;updBtns()}
+  if(G.co)net('br');G.script=[...(G.D.mercy?[[BOSS_T-4.5,'gift']]:[]),...G.script.filter(s=>s[0]>=BOSS_T-4)];G.st=BOSS_T-5;G.P.y=G.floor-120;G.nameT=0;updBtns()}
 
 /* ---------- 連續失敗就偷偷放水,過關後恢復 ---------- */
 const FAIL={k:'',n:0};
 const failKey=()=>G.D.id+G.stage;
 function noteFail(){if(G.trial)return;const k=failKey();FAIL.n=FAIL.k===k?FAIL.n+1:1;FAIL.k=k}
 function soften(d,n){const m=d.id==='hell'||FAIL.k!==d.id+n?0:clamp(FAIL.n-MERCY.from+1,0,MERCY.max);d.mercy=m;for(const k of['sp','fr','hp'])d[k]*=Math.pow(MERCY[k],m);return d}
-const gift=()=>G.items.push({x:W/2,y:safeT+120,k:'S',t:0,vx:0,home:1});
+const gift=()=>{if(G.co)net('i',W/2,safeT+120,'S',1);G.items.push({x:W/2,y:safeT+120,k:'S',t:0,vx:0,home:1})};
